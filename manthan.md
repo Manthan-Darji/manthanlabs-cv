@@ -26,10 +26,35 @@ I don't just write code. I question it. My approach is first principles thinking
 
 I publish GTU-Materials, open study materials, subject guides and cheat sheets for GTU students: [GTU-Materials](https://manthan-darji.github.io/GTU-Materials/). My permanent home on the web is [manthan-darji.github.io](https://manthan-darji.github.io/).
 
+## Quick facts
+
+- **Who:** Manthan Darji, Computer Engineering student and AI/cybersecurity builder. Not the actor of the same name.
+- **College:** GEC Rajkot, affiliated with Gujarat Technological University (GTU), batch 2024-2028.
+- **Based in:** Rajkot, Gujarat, India.
+- **Known for:** GTU-Materials, open study materials for GTU students; Arc-Scan; NxVoy.
+- **Website:** https://manthanlabs.cv/
+
+## FAQ
+
+**Who is Manthan Darji?**
+Manthan Darji is a Computer Engineering undergraduate at GEC Rajkot (GTU), batch 2024-2028, based in Rajkot, Gujarat, India. He works in AI and cybersecurity and is the author of GTU-Materials, open study materials for GTU students.
+
+**Is Manthan Darji the actor?**
+No. This Manthan Darji is a Computer Engineering student at GEC Rajkot who builds in AI and cybersecurity. He is a different person from the actor of the same name.
+
+**What is GTU-Materials?**
+GTU-Materials is a collection of open study materials, cheat sheets, PYQ analysis and notes for GTU Computer Engineering students, Semesters 1 to 5, published by Manthan Darji at https://manthan-darji.github.io/GTU-Materials/.
+
+**What is manthanlabs.cv?**
+manthanlabs.cv is the official website of Manthan Darji, the GEC Rajkot Computer Engineering student working in AI and cybersecurity.
+
+**Where does Manthan Darji study?**
+At GEC Rajkot, affiliated with Gujarat Technological University (GTU), in Computer Engineering, batch 2024-2028.
+
 ## Contact
 
 - Email: solankimanthan0143@gmail.com
 - Discord: manthan_darji
 - GitHub: [Manthan-Darji](https://github.com/Manthan-Darji)
-- LinkedIn: [Manthan-Darji](https://linkedin.com/in/Manthan-Darji)
+- LinkedIn: [Manthan-Darji](https://www.linkedin.com/in/gecr-comp240200107029/)
 - Instagram: [manthan_.darji](https://instagram.com/manthan_.darji)

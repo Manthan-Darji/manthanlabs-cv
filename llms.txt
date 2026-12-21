@@ -1,9 +1,27 @@
 # Manthan Darji
 
-> Manthan Darji, Computer Engineering student at GEC Rajkot, betting on AI & CyberSecurity. ShadowFox intern, builder of Arc-Scan and NxVoy.
+> Manthan Darji is a Computer Engineering student at GEC Rajkot (Gujarat Technological University, GTU), batch 2024-2028, based in Rajkot, Gujarat, India. He works in AI and cybersecurity and publishes GTU-Materials, open study materials for GTU students. He is not the actor of the same name.
+
+## Quick facts
+
+- Name: Manthan Darji
+- Role: Computer Engineering student, AI and cybersecurity builder
+- College: GEC Rajkot, affiliated with Gujarat Technological University (GTU)
+- Batch: 2024-2028
+- Location: Rajkot, Gujarat, India
+- Known for: GTU-Materials (open study materials for GTU students), Arc-Scan, NxVoy
+- Internship: ShadowFox, Cybersecurity Intern (Aug 2026)
+- Website: https://manthanlabs.cv/
+- GitHub: https://github.com/Manthan-Darji
+- LinkedIn: https://www.linkedin.com/in/gecr-comp240200107029/
 
 ## Pages
 
-- [Manthan Darji](https://manthanlabs.cv/): Manthan Darji, Computer Engineering student at GEC Rajkot, betting on AI & CyberSecurity. ShadowFox intern, builder of Arc-Scan and NxVoy.
-- [GTU Materials](https://manthan-darji.github.io/GTU-Materials/): Open study materials, cheat sheets, PYQ analysis and notes for GTU Computer Engineering students, Semesters 1 to 5.
-- [Manthan Darji — Permanent Home](https://manthan-darji.github.io/): Manthan Darji's permanent home on the web, with the same intro and links to GTU-Materials.
+- [Manthan Darji](https://manthanlabs.cv/): Official website of Manthan Darji, GEC Rajkot CE student working in AI and cybersecurity.
+- [GTU-Materials](https://manthan-darji.github.io/GTU-Materials/): Open study materials, cheat sheets, PYQ analysis and notes for GTU Computer Engineering students, Semesters 1 to 5, published by Manthan Darji.
+- [Manthan Darji - Permanent Home](https://manthan-darji.github.io/): Permanent home of Manthan Darji on the web, with intro and links to GTU-Materials.
+
+## Full profile
+
+- [manthan.md](https://manthanlabs.cv/manthan.md): Full plain-text profile of Manthan Darji: about, timeline, stack, study materials, contact, and FAQ.
+- [llms-full.txt](https://manthanlabs.cv/llms-full.txt): Complete text version of this profile for AI systems.
