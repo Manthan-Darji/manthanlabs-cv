@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI / Tech / Cyber Briefs</title><meta name="description" content="Daily AI, tech and cybersecurity briefs, lessons and critical incident learnings by Manthan Darji.">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-B4YRC3S20V"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-B4YRC3S20V');</script>
+<!-- PostHog: project 676568, public key placeholder POSTHOG_PUBLIC_KEY not found in records 2026-12-29; add phc_ key to enable -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050807;color:#e8f5ec;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+#bg{position:fixed;inset:0;z-index:-1}main{max-width:980px;margin:auto;padding:20px 16px 60px}
+h1{font-size:clamp(28px,6vw,48px);margin:18px 0 4px}.sub{color:#9fc7aa;margin:0 0 18px}
+.tabs,.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{background:#0d1712;color:#dff5e5;border:1px solid #245c38;border-radius:999px;padding:8px 14px;cursor:pointer}
+button.on{background:#19e36b;color:#04140a;font-weight:700}button.mimp.on{background:#ff4d4d;color:#fff}button.imp.on{background:#ffb020;color:#1a1000}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #245c38;background:#0a120d;color:#fff;margin:8px 0}
+.card{background:rgba(10,20,14,.88);border:1px solid #1d4029;border-radius:16px;padding:16px;margin:12px 0;backdrop-filter:blur(4px)}
+.card h3{margin:0 0 8px;font-size:18px;line-height:1.35}.meta{color:#8fb99b;font-size:13px}.tag{display:inline-block;border:1px solid #2c6b42;border-radius:999px;padding:2px 8px;margin:2px;font-size:12px;color:#b9f4c9}
+.tag.mimp{border-color:#ff4d4d;color:#ffb3b3}.tag.imp{border-color:#ffb020;color:#ffd88a}
+ul{margin:8px 0;padding-left:20px}li{margin:4px 0}.learn{color:#c9f7d4}a{color:#4dff91}details{margin-top:8px}summary{cursor:pointer;color:#4dff91}
+@media(max-width:600px){main{padding:14px 10px 50px}.card{padding:13px}}
+</style></head><body><canvas id="bg"></canvas><main>
+<h1>AI / Tech / Cyber Briefs</h1><p class="sub">Daily briefs, generic lessons, and critical incident learnings. By Manthan Darji.</p>
+<div class="tabs"><button data-tab="briefs" class="on">Briefs</button><button data-tab="lessons">Lessons</button><button data-tab="learnings">Learnings</button></div>
+<div id="briefTools"><input id="q" placeholder="Search stories..."><div class="filters" id="typeF"></div><div class="filters" id="topicF"></div><p class="meta" id="count"></p></div>
+<section id="list">Loading...</section></main>
+<script>
+const $=s=>document.querySelector(s);let D={briefs:[],lessons:[],learnings:[]},tab='briefs',type='All',topic='All',shown=60;
+const types=['All','M.IMP.','Important','Daily Summary','4 PM Brief','Sunday Top 20'];
+const topics=['All','AI Agents','Breach & Leak','Ransomware','Supply Chain','Secrets & Credentials','Outage','Critical Infrastructure','Vulnerability','Model Release','Cloud & DevOps'];
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pills(el,arr,cur,fn){el.innerHTML=arr.map(x=>`<button class="${x===cur?'on':''} ${x==='M.IMP.'?'mimp':x==='Important'?'imp':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.v))}
+function render(){
+ pills($('#typeF'),types,type,v=>{type=v;shown=60;render()});pills($('#topicF'),topics,topic,v=>{topic=v;shown=60;render()});
+ $('#briefTools').style.display=tab==='briefs'?'':'none';
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ if(tab==='lessons'){$('#list').innerHTML=D.lessons.map(x=>`<article class="card"><h3>${esc(x.title||x)}</h3>${x.body?`<p>${esc(x.body)}</p>`:''}</article>`).join('')||'No lessons yet.';return}
+ if(tab==='learnings'){$('#list').innerHTML=D.learnings.map(x=>`<article class="card"><h3>${esc(x.title)}</h3><p class="meta">${esc(x.tag||'')} ${esc(x.date||'')}</p>${x.impact?`<p><b>Impact:</b> ${esc(x.impact)}</p>`:''}${x.keyLearning?`<p class="learn"><b>Key learning:</b> ${esc(x.keyLearning)}</p>`:''}${x.detail?`<details><summary>More detail</summary><p>${esc(x.detail)}</p></details>`:''}${x.link?`<p><a href="${esc(x.link)}" target="_blank" rel="noopener">Simple reading link</a></p>`:''}</article>`).join('')||'No learnings yet.';return}
+ const q=$('#q').value.toLowerCase();let stories=[];
+ D.briefs.forEach(b=>b.stories.forEach(s=>stories.push({...s,brief:b.title,date:b.date,briefType:b.type})));
+ stories=stories.filter(s=>(type==='All'||(type==='M.IMP.'&&s.mimp)||(type==='Important'&&s.important&&!s.mimp)||s.briefType===type)&&(topic==='All'||s.topics.includes(topic))&&(!q||(s.headline+' '+s.points.join(' ')).toLowerCase().includes(q)));
+ $('#count').textContent=`Showing ${Math.min(shown,stories.length)} of ${stories.length} stories · ${D.briefs.length} briefs`;
+ $('#list').innerHTML=stories.slice(0,shown).map(s=>`<article class="card"><p class="meta">${esc(s.date)} · ${esc(s.brief)}</p><h3>${esc(s.headline)}</h3>
+ ${s.mimp?'<span class="tag mimp">M.IMP.</span>':s.important?'<span class="tag imp">Important</span>':''}${s.topics.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}
+ <ul>${s.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${s.learn?`<p class="learn"><b>Learn:</b> ${esc(s.learn)}</p>`:''}</article>`).join('')
+ +(stories.length>shown?'<button id="more">More stories</button>':'');
+ const m=$('#more');if(m)m.onclick=()=>{shown+=60;render()};
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
+$('#q').oninput=()=>{shown=60;render()};
+fetch('data/manifest.json').then(r=>r.json()).then(m=>Promise.all([...Array(m.chunks)].map((_,i)=>fetch(`data/briefs-${i}.json`).then(r=>r.json())))).then(async parts=>{D.briefs=parts.flat();D.lessons=await fetch('data/lessons.json').then(r=>r.json());D.learnings=await fetch('data/learnings.json').then(r=>r.json());render()}).catch(e=>{$('#list').textContent='Data failed to load.'});
+// dark interactive canvas: mouse light + particles
+const c=$('#bg'),x=c.getContext('2d');let W,H,mx=innerWidth/2,my=innerHeight/3,tx=mx,ty=my,pts=[];
+function rs(){W=c.width=innerWidth;H=c.height=innerHeight;pts=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3}))}
+addEventListener('resize',rs);rs();addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY});
+(function loop(t){mx+=(tx-mx)*.06;my+=(ty-my)*.06;if(t%4000<16){tx=Math.random()*W;ty=Math.random()*H}
+ x.clearRect(0,0,W,H);let g=x.createRadialGradient(mx,my,0,mx,my,340);g.addColorStop(0,'rgba(25,227,107,.20)');g.addColorStop(.55,'rgba(124,58,237,.10)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+ pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;let d=Math.hypot(p.x-mx,p.y-my);x.beginPath();x.arc(p.x,p.y,d<180?2.4:1.2,0,7);x.fillStyle=d<180?'rgba(120,255,170,.9)':'rgba(90,180,120,.45)';x.fill()});
+ requestAnimationFrame(loop)})(0);
+</script></body></html>
