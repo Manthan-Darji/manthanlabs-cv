@@ -1,55 +1,511 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI / Tech / Cyber Briefs</title><meta name="description" content="Daily AI, tech and cybersecurity briefs, lessons and critical incident learnings by Manthan Darji.">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark"><title>AI / Tech / Cyber Briefs</title>
+<meta name="description" content="Daily AI, tech and cybersecurity briefs, lessons and critical incident learnings by Manthan Darji.">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B4YRC3S20V"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-B4YRC3S20V');</script>
-<!-- PostHog: project 676568, public key placeholder POSTHOG_PUBLIC_KEY not found in records 2026-12-29; add phc_ key to enable -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Fira+Code:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#050807;color:#e8f5ec;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-#bg{position:fixed;inset:0;z-index:-1}main{max-width:980px;margin:auto;padding:20px 16px 60px}
-h1{font-size:clamp(28px,6vw,48px);margin:18px 0 4px}.sub{color:#9fc7aa;margin:0 0 18px}
-.tabs,.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}button{background:#0d1712;color:#dff5e5;border:1px solid #245c38;border-radius:999px;padding:8px 14px;cursor:pointer}
-button.on{background:#19e36b;color:#04140a;font-weight:700}button.mimp.on{background:#ff4d4d;color:#fff}button.imp.on{background:#ffb020;color:#1a1000}
-input{width:100%;padding:12px;border-radius:12px;border:1px solid #245c38;background:#0a120d;color:#fff;margin:8px 0}
-.card{background:rgba(10,20,14,.88);border:1px solid #1d4029;border-radius:16px;padding:16px;margin:12px 0;backdrop-filter:blur(4px)}
-.card h3{margin:0 0 8px;font-size:18px;line-height:1.35}.meta{color:#8fb99b;font-size:13px}.tag{display:inline-block;border:1px solid #2c6b42;border-radius:999px;padding:2px 8px;margin:2px;font-size:12px;color:#b9f4c9}
-.tag.mimp{border-color:#ff4d4d;color:#ffb3b3}.tag.imp{border-color:#ffb020;color:#ffd88a}
-ul{margin:8px 0;padding-left:20px}li{margin:4px 0}.learn{color:#c9f7d4}a{color:#4dff91}details{margin-top:8px}summary{cursor:pointer;color:#4dff91}
-@media(max-width:600px){main{padding:14px 10px 50px}.card{padding:13px}}
-</style></head><body><canvas id="bg"></canvas><main>
-<h1>AI / Tech / Cyber Briefs</h1><p class="sub">Daily briefs, generic lessons, and critical incident learnings. By Manthan Darji.</p>
-<div class="tabs"><button data-tab="briefs" class="on">Briefs</button><button data-tab="lessons">Lessons</button><button data-tab="learnings">Learnings</button></div>
-<div id="briefTools"><input id="q" placeholder="Search stories..."><div class="filters" id="typeF"></div><div class="filters" id="topicF"></div><p class="meta" id="count"></p></div>
-<section id="list">Loading...</section></main>
-<script>
-const $=s=>document.querySelector(s);let D={briefs:[],lessons:[],learnings:[]},tab='briefs',type='All',topic='All',shown=60;
-const types=['All','M.IMP.','Important','Daily Summary','4 PM Brief','Sunday Top 20'];
-const topics=['All','AI Agents','Breach & Leak','Ransomware','Supply Chain','Secrets & Credentials','Outage','Critical Infrastructure','Vulnerability','Model Release','Cloud & DevOps'];
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function pills(el,arr,cur,fn){el.innerHTML=arr.map(x=>`<button class="${x===cur?'on':''} ${x==='M.IMP.'?'mimp':x==='Important'?'imp':''}" data-v="${esc(x)}">${esc(x)}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>fn(b.dataset.v))}
-function render(){
- pills($('#typeF'),types,type,v=>{type=v;shown=60;render()});pills($('#topicF'),topics,topic,v=>{topic=v;shown=60;render()});
- $('#briefTools').style.display=tab==='briefs'?'':'none';
- document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
- if(tab==='lessons'){$('#list').innerHTML=D.lessons.map(x=>`<article class="card"><h3>${esc(x.title||x)}</h3>${x.body?`<p>${esc(x.body)}</p>`:''}</article>`).join('')||'No lessons yet.';return}
- if(tab==='learnings'){$('#list').innerHTML=D.learnings.map(x=>`<article class="card"><h3>${esc(x.title)}</h3><p class="meta">${esc(x.tag||'')} ${esc(x.date||'')}</p>${x.impact?`<p><b>Impact:</b> ${esc(x.impact)}</p>`:''}${x.keyLearning?`<p class="learn"><b>Key learning:</b> ${esc(x.keyLearning)}</p>`:''}${x.detail?`<details><summary>More detail</summary><p>${esc(x.detail)}</p></details>`:''}${x.link?`<p><a href="${esc(x.link)}" target="_blank" rel="noopener">Simple reading link</a></p>`:''}</article>`).join('')||'No learnings yet.';return}
- const q=$('#q').value.toLowerCase();let stories=[];
- D.briefs.forEach(b=>b.stories.forEach(s=>stories.push({...s,brief:b.title,date:b.date,briefType:b.type})));
- stories=stories.filter(s=>(type==='All'||(type==='M.IMP.'&&s.mimp)||(type==='Important'&&s.important&&!s.mimp)||s.briefType===type)&&(topic==='All'||s.topics.includes(topic))&&(!q||(s.headline+' '+s.points.join(' ')).toLowerCase().includes(q)));
- $('#count').textContent=`Showing ${Math.min(shown,stories.length)} of ${stories.length} stories · ${D.briefs.length} briefs`;
- $('#list').innerHTML=stories.slice(0,shown).map(s=>`<article class="card"><p class="meta">${esc(s.date)} · ${esc(s.brief)}</p><h3>${esc(s.headline)}</h3>
- ${s.mimp?'<span class="tag mimp">M.IMP.</span>':s.important?'<span class="tag imp">Important</span>':''}${s.topics.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}
- <ul>${s.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${s.learn?`<p class="learn"><b>Learn:</b> ${esc(s.learn)}</p>`:''}</article>`).join('')
- +(stories.length>shown?'<button id="more">More stories</button>':'');
- const m=$('#more');if(m)m.onclick=()=>{shown+=60;render()};
+:root{color-scheme:dark;--bg:#0a0a0a;--surface:#121212;--surface2:#1a1a1a;--ink:#f2f7fb;--ink2:#bcc7d4;--muted:#8b96a3;--line:#292929;--line2:#3d3d3d;--accent:#1bff7a;--accent-ink:#4dff94;--accent-soft:#0e2a1a;--violet:#ad5cff;--violet-soft:#221238;--red:#ff8577;--red-soft:#2a1613;--amber:#e8b84b;--amber-soft:#2a2110;--chip:#1a1a1a;--on-amber:#241b02;--on-accent:#06130b}
+*{box-sizing:border-box}html,body{background:var(--bg)}body{margin:0;color:var(--ink);font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.55}
+a{color:var(--accent-ink)}button{font-family:inherit}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(to right,rgba(31,31,31,.6) 1px,transparent 1px),linear-gradient(to bottom,rgba(31,31,31,.6) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(circle at center,#000 35%,transparent 70%);mask-image:radial-gradient(circle at center,#000 35%,transparent 70%)}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(to bottom,rgba(242,247,251,.06) 1px,transparent 1px);background-size:100% 3px;opacity:.5;mix-blend-mode:overlay}
+.bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;animation:bgIn 1.4s ease both}
+@keyframes bgIn{from{opacity:0}to{opacity:1}}@keyframes riseIn{from{opacity:0;transform:translateY(12px)}}@keyframes boxIn{from{opacity:0;transform:scale(.98)}}@keyframes cardIn{from{opacity:0;transform:translateY(12px)}}@keyframes fadeIn{from{opacity:0}}@keyframes glowPulse{0%,100%{opacity:.55}50%{opacity:.9}}
+.wrap{max-width:940px;margin:0 auto;padding:0 20px 72px;position:relative;z-index:1}
+header.top{padding:26px 0 4px;position:relative}
+.kicker{font-family:'Fira Code',monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 14px;animation:riseIn .45s cubic-bezier(.2,.7,.3,1) backwards}
+.pulseDot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:9px;vertical-align:1px;box-shadow:0 0 10px var(--accent);animation:glowPulse 2.6s ease-in-out infinite}
+h1{font-family:'Newsreader',Georgia,serif;font-weight:600;font-size:clamp(34px,6vw,52px);line-height:1.04;letter-spacing:-.01em;margin:0 0 14px;animation:riseIn .45s cubic-bezier(.2,.7,.3,1) .12s backwards}
+.briefsWord{position:relative;white-space:nowrap}
+.headSwitch{position:absolute;left:calc(100% + 3px);bottom:calc(100% - 11px);z-index:6}
+.viewSwitch{display:inline-flex;gap:2px;background:color-mix(in srgb,var(--surface) 82%,transparent);border:1px solid var(--line2);border-radius:999px;padding:3px;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+.viewBtn{border:0;background:transparent;color:var(--ink2);border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:.01em;padding:6px 15px;cursor:pointer;transition:background .18s,color .18s}
+.viewBtn:hover{color:var(--ink)}.viewBtn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.lede{font-size:16px;color:var(--ink2);max-width:640px;margin:0;animation:riseIn .45s cubic-bezier(.2,.7,.3,1) .18s backwards}.lede b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:18px 0 0;animation:boxIn .5s .24s backwards}
+.stat{background:var(--surface);padding:9px 12px}.num{font-family:'Newsreader',Georgia,serif;font-size:20px;font-weight:600;line-height:1}.lab{font-family:'Fira Code',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.controls{background:transparent;padding:4px 0 11px;margin-top:20px;border-bottom:1px solid var(--line)}
+.searchrow{display:flex;gap:10px;align-items:center}
+.search{flex:1;min-width:0;display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line2);border-radius:10px;padding:0 14px}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font-size:15px;padding:9px 0;font-family:inherit}
+.search input::placeholder{color:var(--muted)}
+.xbtn{border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:10px;font-size:13px;font-weight:500;padding:8px 12px;white-space:nowrap;cursor:pointer}
+.xbtn:hover{border-color:var(--accent);color:var(--accent-ink)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.pill{border:1px solid var(--line2);background:var(--surface);color:var(--ink2);border-radius:20px;font-size:12.5px;font-weight:500;padding:5px 11px;cursor:pointer}
+.pill .cnt{font-family:'Fira Code',monospace;font-size:11px;opacity:.65;margin-left:4px}
+.pill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pill.mimp{border-color:var(--red);background:var(--red-soft);color:var(--red);font-weight:700}
+.pill.mimp[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#2a0f0b}
+.pill.important{border-color:var(--amber);background:var(--amber-soft);color:var(--amber);font-weight:600}
+.pill.important[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:var(--on-amber)}
+.pill.topic[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.resultline{font-family:'Fira Code',monospace;font-size:12px;color:var(--muted);margin-top:8px}
+h2.sec{font-family:'Newsreader',Georgia,serif;font-size:26px;font-weight:600;margin:38px 0 4px}
+.secsub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.archHead{display:flex;justify-content:space-between;align-items:center;margin:38px 0 4px;position:relative}
+.archHead h2{margin:0}
+.datehead{display:flex;align-items:baseline;gap:12px;margin:28px 0 12px;scroll-margin-top:14px;animation:fadeIn .4s}
+.datehead h3{font-family:'Newsreader',Georgia,serif;font-size:20px;font-weight:600;margin:0;padding:2px 8px;margin-left:-8px;border-radius:6px}
+.datehead h3.flash{background:var(--accent-soft)}
+.dline{flex:1;border-top:1px solid var(--line)}.dn{font-family:'Fira Code',monospace;font-size:12px;color:var(--muted)}
+.dayMenu{position:absolute;right:0;top:calc(100% + 8px);z-index:35;min-width:238px;max-height:320px;overflow:auto;background:var(--surface);border:1px solid var(--line2);border-radius:12px;padding:6px;box-shadow:0 18px 44px rgba(0,0,0,.28);animation:fadeIn .18s}
+.dayMenu button{display:flex;justify-content:space-between;width:100%;background:transparent;border:0;color:var(--ink2);font-size:13.5px;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}
+.dayMenu button:hover{background:var(--surface2);color:var(--ink)}
+.dayMenu .dc{font-family:'Fira Code',monospace;font-size:11.5px;color:var(--muted)}
+.brief{background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;overflow:hidden;animation:cardIn .45s backwards;transition:transform .2s,box-shadow .2s,border-color .2s}
+.brief:hover{transform:translateY(-2px);border-color:var(--line2);box-shadow:0 12px 30px color-mix(in srgb,var(--ink) 13%,transparent)}
+.brief.featured{border-color:var(--violet);border-width:1.5px;position:relative;box-shadow:0 14px 44px -18px rgba(173,92,255,.5)}
+.brief.featured::before{content:"";position:absolute;inset:0;background-image:linear-gradient(to right,rgba(31,31,31,.6) 1px,transparent 1px),linear-gradient(to bottom,rgba(31,31,31,.6) 1px,transparent 1px);background-size:48px 48px;opacity:.7;pointer-events:none}
+.bhead{display:block;width:100%;text-align:left;background:transparent;border:0;color:var(--ink);padding:16px 18px;cursor:pointer;position:relative;z-index:1}
+.bhead:hover{background:var(--surface2)}
+.bmeta{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.badge{font-family:'Fira Code',monospace;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:3px 8px;background:var(--accent-soft);color:var(--accent-ink)}
+.badge.pm{background:var(--chip);color:var(--ink2)}
+.badge.alt{background:transparent;border:1px solid var(--line2);color:var(--muted)}
+.badge.latest{background:var(--accent);color:var(--on-accent)}
+.bdate{font-family:'Fira Code',monospace;font-size:12.5px;color:var(--muted)}
+.bcount{margin-left:auto;font-family:'Fira Code',monospace;font-size:12px;color:var(--muted);display:flex;gap:7px}
+.chev{display:inline-block;transition:transform .18s}.open .chev{transform:rotate(180deg)}
+.btitle{font-family:'Newsreader',Georgia,serif;font-size:19px;font-weight:600;line-height:1.3;margin:9px 0 0;display:block}
+.bpreview{margin:8px 0 0;list-style:none;padding:0}
+.bpreview li{font-size:13.5px;color:var(--ink2);padding:2.5px 0 2.5px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.bpreview li::before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--line2)}
+.bpreview li.more{color:var(--muted);font-size:12.5px}
+.bpreview li.more::before{display:none}
+.bbody{border-top:1px solid var(--line);padding:6px 18px 14px;position:relative;z-index:1}
+.story{padding:15px 0 13px;border-bottom:1px dashed var(--line)}
+.story:last-child{border-bottom:0}
+.story h4{font-family:'Newsreader',Georgia,serif;font-size:18.5px;font-weight:600;line-height:1.32;margin:0 0 8px}
+.story ul{list-style:none;margin:0;padding:0}
+.story li{font-size:14.5px;color:var(--ink2);line-height:1.55;padding:2px 0 2px 18px;position:relative}
+.story li::before{content:"";position:absolute;left:3px;top:11px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+p.extra{font-size:14px;color:var(--ink2);line-height:1.55;margin:6px 0 0}
+.learn{margin-top:10px;background:var(--accent-soft);border-radius:8px;padding:9px 12px;font-size:14px;color:var(--ink);line-height:1.5}
+.llab{font-family:'Fira Code',monospace;font-size:11px;font-weight:600;letter-spacing:.09em;color:var(--accent-ink);margin-right:7px}
+.bnote{font-size:13px;color:var(--muted);background:var(--surface2);border-radius:8px;padding:10px 13px;margin:12px 0 4px;line-height:1.55}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.tag{font-size:11.5px;font-weight:500;background:var(--chip);color:var(--ink2);border-radius:20px;padding:3px 10px;border:0;cursor:pointer}
+.tag:hover{color:var(--accent-ink)}
+.tag.impTag{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber);font-weight:600;cursor:default}
+.tag.mimpTag{background:var(--red-soft);color:var(--red);border:1px solid var(--red);font-weight:700;cursor:default}
+.tag.pickTag{background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent);font-weight:600;cursor:default}
+.tag.orgTag{white-space:normal;text-align:left;line-height:1.35;cursor:default}
+.impCard,.lessonCard{display:flex;gap:12px;background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid var(--line);border-radius:14px;padding:2px 16px 2px 18px;margin:0 0 12px;animation:cardIn .45s backwards}
+.impMain,.lessonMain{flex:1;min-width:0}
+.impMain .story,.lessonMain .story{padding:14px 0 12px;border-bottom:0}
+.impSide{flex:none;width:58px;padding-top:17px;text-align:right}
+.impDate{font-family:'Fira Code',monospace;font-size:11px;line-height:1.45;color:var(--muted)}
+.impTime{font-family:'Fira Code',monospace;font-size:10px;line-height:1.45;color:var(--muted);opacity:.75}
+.impExplore{margin-top:7px;font-size:9.5px;font-weight:600;letter-spacing:.04em;color:var(--amber);background:var(--amber-soft);border-radius:20px;padding:2px 7px;display:inline-block}
+.moreWrap{display:flex;justify-content:center;margin:22px 0 4px}
+.moreBtn{border:1.5px solid var(--accent);background:var(--surface);color:var(--accent-ink);border-radius:999px;font-size:14.5px;font-weight:600;padding:12px 26px;cursor:pointer}
+.moreBtn:hover{background:var(--accent);color:var(--on-accent);transform:translateY(-1px)}
+.moreBtn .cnt{font-family:'Fira Code',monospace;font-size:12px;opacity:.75;margin-left:7px}
+.empty{border:1px dashed var(--line2);border-radius:12px;padding:34px 20px;text-align:center;color:var(--muted)}
+.empty b{color:var(--ink);display:block;font-size:16px;margin-bottom:5px}
+.loadNote{color:var(--muted);font-size:14px;padding:22px 0}
+.filterFab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);border-radius:999px;padding:11px 18px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;transition:opacity .25s,transform .25s}
+.fabBadge{background:#fff;color:var(--accent-ink);border-radius:999px;min-width:20px;height:20px;font-family:'Fira Code',monospace;font-size:11px;font-weight:600;padding:0 5px;display:inline-flex;align-items:center;justify-content:center}
+.sheetBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:45}
+.filterSheet{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;background:var(--surface);border:1px solid var(--line2);border-radius:16px;padding:16px;max-height:78vh;overflow:auto;box-shadow:0 18px 48px rgba(0,0,0,.4)}
+.sheetHead{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
+.sheetClose{width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);background:var(--surface2);color:var(--ink2);font-size:15px;cursor:pointer}
+.lessonsHead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:38px 0 4px}
+.lessonsHead h2{margin:0}
+.caseTitle{margin-top:9px!important}
+.caseCats{margin-top:8px}
+.caseImpact{font-size:14.5px;color:var(--ink);line-height:1.55;margin:11px 0 0;background:var(--surface2);border-radius:8px;padding:9px 12px}
+.caseSec{margin-top:12px}
+.caseSec h5{font-family:'Fira Code',monospace;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--accent-ink);margin:0 0 5px}
+ol.caseSteps{margin:0;padding:0 0 0 20px;list-style:decimal}
+ol.caseSteps li{padding:2px 0 2px 2px}ol.caseSteps li::before{display:none}
+.caseRead{margin:12px 0 0;font-size:14px;font-weight:600}
+.caseToggle{margin-top:12px;min-height:40px}
+.caseExtra{border-top:1px dashed var(--line);margin-top:13px;padding-top:2px}
+details.archiveInfo{margin:52px 0 0;background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid var(--line);border-radius:14px}
+details.archiveInfo summary{cursor:pointer;list-style:none;padding:12px 16px;font-weight:600;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+details.archiveInfo summary::-webkit-details-marker{display:none}
+.mono{font-family:'Fira Code',monospace;font-size:11px;color:var(--muted);font-weight:400}
+.archiveInfo .inner{padding:2px 14px 14px}
+.sched{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:4px 0 0}
+.slot{background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.when{font-family:'Fira Code',monospace;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--accent-ink)}
+.slot h3{font-size:16px;font-weight:600;margin:6px 0}
+.slot p{font-size:13.5px;color:var(--ink2);line-height:1.5;margin:0}
+.soon{display:inline-block;margin-top:9px;font-family:'Fira Code',monospace;font-size:11px;background:var(--amber-soft);color:var(--amber);border-radius:20px;padding:3px 9px}
+.coverage{margin:14px 0 0;background:color-mix(in srgb,var(--surface) 55%,transparent);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.covHead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:12px}
+.covHead h3{font-size:14px;font-weight:600;margin:0}
+.range{font-family:'Fira Code',monospace;font-size:11.5px;color:var(--muted)}
+.days{display:flex;flex-wrap:wrap;gap:4px;margin-top:13px}
+.day{width:19px;height:19px;border-radius:5px;background:var(--chip)}
+.day.l1{background:color-mix(in srgb,var(--accent) 30%,var(--surface))}
+.day.l2{background:color-mix(in srgb,var(--accent) 55%,var(--surface))}
+.day.l3{background:color-mix(in srgb,var(--accent) 80%,var(--surface))}
+.day.l4{background:var(--accent)}
+.coverage .note{font-size:12.5px;color:var(--muted);margin:11px 0 0}
+footer{margin-top:26px;border-top:1px solid var(--line);padding-top:20px;font-size:13.5px;color:var(--muted);line-height:1.65}
+footer b{color:var(--ink2)}
+.pageCredit{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:46px;text-align:center}
+.creditRule{width:56px;height:1px;background:var(--line2)}
+.creditBy{font-family:'Fira Code',monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.creditName{font-family:'Newsreader',Georgia,serif;font-style:italic;font-weight:600;font-size:25px;line-height:1.15;letter-spacing:.01em;color:var(--ink)}
+@media(min-width:720px){.filterSheet{left:auto;width:560px;max-width:calc(100vw - 24px)}}
+@media(max-width:720px){
+.wrap{padding:0 16px 56px}header.top{padding-top:22px}
+.kicker{font-size:11px;letter-spacing:.08em;margin-bottom:12px}
+h1{margin-top:48px;font-size:clamp(31px,8.8vw,38px);line-height:1.08}
+.lede{font-size:15.5px}.briefsWord{position:static}
+.headSwitch{top:48px;right:0;left:auto;bottom:auto}
+.stats{margin-top:16px}.pill{padding:5px 10px;font-size:12px}
+.viewBtn{padding:6px 11px;font-size:12px}
+.bhead{padding:14px 15px}.bbody{padding:6px 15px 13px}
+.story h4{font-size:17.5px}.slot{padding:14px 16px}.coverage{padding:14px 15px}
+.day{width:17px;height:17px}.sched{grid-template-columns:1fr}
+.dayMenu{min-width:0;width:min(238px,calc(100vw - 32px))}
+.moreWrap{margin:22px 0 6px}.moreBtn{min-height:48px;min-width:min(280px,100%);padding:11px 22px;font-size:14px}
+.caseToggle{width:100%}
 }
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
-$('#q').oninput=()=>{shown=60;render()};
-fetch('https://manthan-darji.github.io/AI-Tech-Cyber-Briefs/data/manifest.json').then(r=>r.json()).then(m=>Promise.all([...Array(m.chunks)].map((_,i)=>fetch(`https://manthan-darji.github.io/AI-Tech-Cyber-Briefs/data/briefs-${i}.json`).then(r=>r.json())))).then(async parts=>{D.briefs=parts.flat();D.lessons=await fetch('https://manthan-darji.github.io/AI-Tech-Cyber-Briefs/data/lessons.json').then(r=>r.json());D.learnings=await fetch('https://manthan-darji.github.io/AI-Tech-Cyber-Briefs/data/learnings.json').then(r=>r.json());render()}).catch(e=>{$('#list').textContent='Data failed to load.'});
-// dark interactive canvas: mouse light + particles
-const c=$('#bg'),x=c.getContext('2d');let W,H,mx=innerWidth/2,my=innerHeight/3,tx=mx,ty=my,pts=[];
-function rs(){W=c.width=innerWidth;H=c.height=innerHeight;pts=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3}))}
-addEventListener('resize',rs);rs();addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY});
-(function loop(t){mx+=(tx-mx)*.06;my+=(ty-my)*.06;if(t%4000<16){tx=Math.random()*W;ty=Math.random()*H}
- x.clearRect(0,0,W,H);let g=x.createRadialGradient(mx,my,0,mx,my,340);g.addColorStop(0,'rgba(25,227,107,.20)');g.addColorStop(.55,'rgba(124,58,237,.10)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
- pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;let d=Math.hypot(p.x-mx,p.y-my);x.beginPath();x.arc(p.x,p.y,d<180?2.4:1.2,0,7);x.fillStyle=d<180?'rgba(120,255,170,.9)':'rgba(90,180,120,.45)';x.fill()});
- requestAnimationFrame(loop)})(0);
+@media(max-width:560px){
+.stats{grid-template-columns:repeat(2,1fr)}.num{font-size:19px}
+.searchrow{flex-wrap:wrap}.searchrow .xbtn{margin-left:auto}
+.impCard,.lessonCard{gap:9px;padding:2px 12px 2px 14px}
+.impSide{width:47px}.impDate{font-size:10.5px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.brief:hover{transform:none}}
+</style></head><body>
+<canvas class="bgCanvas" id="bg"></canvas>
+<div class="wrap">
+<header class="top">
+<p class="kicker"><span class="pulseDot"></span>News 2.0 · Manthan's briefing archive</p>
+<h1>AI / Tech / Cyber <span class="briefsWord">Briefs<span class="headSwitch"><span class="viewSwitch" role="group" aria-label="View">
+<button class="viewBtn" data-view="briefs" aria-pressed="true">Briefs</button><button class="viewBtn" data-view="lessons" aria-pressed="false">Lessons</button><button class="viewBtn" data-view="learnings" aria-pressed="false">Learnings</button>
+</span></span></span></h1>
+<p class="lede">Every brief so far, in one place. <b>AI, cybersecurity, cloud and DevOps</b>, ranked best-first. New briefs are added as they arrive.</p>
+<div class="stats" id="stats"></div>
+</header>
+<main id="view"><p class="loadNote">Loading briefs…</p></main>
+<details class="archiveInfo"><summary><span>Schedule &amp; coverage</span><span class="mono">when briefs land</span><span class="chev">▾</span></summary>
+<div class="inner">
+<div class="sched">
+<div class="slot"><div class="when">10:00 IST · DAILY</div><h3>Daily Incidents Summary</h3><p>The past day, 10 AM to 10 AM: major incidents and big developments, ranked best-first.</p></div>
+<div class="slot"><div class="when">16:00 IST · DAILY</div><h3>Tech Brief 2.0</h3><p>Only what is new since the morning brief, up to eight stories that teach something.</p></div>
+<div class="slot"><div class="when">13:00 IST · SUNDAYS</div><h3>Sunday Top 20</h3><p>The week's twenty most sophisticated attacks and most important AI news, with explainers.</p><span class="soon">First run · Sun 8 Nov 2026</span></div>
+</div>
+<div class="coverage" id="coverage"></div>
+</div></details>
+<footer><b>About this archive.</b> Briefs are written for a cybersecurity student's eye: AI agent misbehavior gets extra weight, everything else still has to earn its place. Stories are verified against primary reporting before they ship, and ranked best-first inside every brief. New briefs are added as they arrive.</footer>
+<div class="pageCredit"><div class="creditRule"></div><div class="creditBy">Curated &amp; compiled by</div><div class="creditName">Manthan A. D.</div><div class="creditRule"></div></div>
+</div>
+<div id="fabRoot"></div>
+<script>
+const DATA='https://manthan-darji.github.io/AI-Tech-Cyber-Briefs/data/';
+const $=s=>document.querySelector(s);
+let D={briefs:[],lessons:[],learnings:[],manifest:{}},view='briefs',type='All',topic='All',query='',openIds=new Set(),showAll=false,expandAll=false,lessonTag='All lessons',caseTag='All cases',openCases=new Set(),dayMenuOpen=false,sheetOpen=false,controlsVisible=true;
+const TYPES=['All','M.IMP.','Important','Daily Summary','4 PM Brief'];
+const TOPICS=['All topics','AI Agents','AI Models','Breach & Leak','Zero-day & Patch','Supply Chain','Secrets & Credentials','Cloud & DevOps','Outage','Crypto','Mobile & OS'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate=d=>{try{return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}catch(e){return d}};
+const fmtDay=d=>{try{return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric'})}catch(e){return d}};
+function orgNotesFor(s){
+  const out=[];const blocks=(D.manifest.orgNoteBlocks||{})[s.key]||[];
+  const extra=(D.manifest.extraOrgNotes||{})[s.key]||[];
+  extra.forEach(o=>{if(!blocks.includes(o.name))out.push(o)});
+  (D.manifest.orgNotes||[]).forEach(([name,note])=>{
+    if(blocks.includes(name))return;
+    if((s.headline+' '+s.points.join(' ')).includes(name)&&!out.some(o=>o.name===name))out.push({name,note});
+  });
+  return out.slice(0,3);
+}
+function storyHTML(s,showOrg){
+  const tags=[];
+  if(s.mimp)tags.push('<span class="tag mimpTag">★ M.IMP.</span>');
+  else if(s.important)tags.push('<span class="tag impTag">★ Important</span>');
+  (s.topics||[]).forEach(t=>tags.push(`<button class="tag" data-topic="${esc(t)}">${esc(t)}</button>`));
+  if(showOrg&&(s.mimp||s.important))orgNotesFor(s).forEach(o=>tags.push(`<span class="tag orgTag"><b>${esc(o.name)}</b> - ${esc(o.note)}</span>`));
+  return `<article class="story"><h4>${esc(s.headline)}</h4>
+  ${s.points&&s.points.length?`<ul>${s.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+  ${(s.explainers||[]).map(x=>`<p class="extra">${esc(x)}</p>`).join('')}
+  ${s.learn?`<div class="learn"><span class="llab">LEARN</span>${esc(s.learn)}</div>`:''}
+  ${tags.length?`<div class="tags">${tags.join('')}</div>`:''}</article>`;
+}
+function badgeHTML(b,featured){
+  let h=featured?'<span class="badge latest">Latest</span>':'';
+  if(b.type==='Daily Summary')h+='<span class="badge">Daily Summary</span>';
+  else if(b.type==='4 PM Brief')h+='<span class="badge pm">4 PM Brief</span>';
+  else if(b.type==='Brief')h+='';
+  else h+=`<span class="badge alt">${esc(b.rawType||b.type)}</span>`;
+  return h;
+}
+function briefCard(b,featured,idx){
+  const open=expandAll||openIds.has(b.id)||featured;
+  const preview=b.stories.slice(0,3);
+  return `<div class="brief ${featured?'featured':''} ${open?'open':''}" style="animation-delay:${Math.min(idx*45,360)}ms">
+  <button class="bhead" data-brief="${esc(b.id)}" aria-expanded="${open}">
+    <span class="bmeta">${badgeHTML(b,featured)}<span class="bdate">${esc(fmtDate(b.date))} · ${esc(b.time)} IST</span>
+    <span class="bcount">${b.stories.length} ${b.stories.length===1?'story':'stories'} <span class="chev">▾</span></span></span>
+    <span class="btitle">${esc(b.title)}</span>
+    ${!open&&preview.length?`<ul class="bpreview">${preview.map(s=>`<li>${esc(s.headline)}</li>`).join('')}${b.stories.length>3?`<li class="more">+ ${b.stories.length-3} more stories</li>`:''}</ul>`:''}
+  </button>
+  ${open?`<div class="bbody">${(b.notes||[]).map(n=>`<div class="bnote">${esc(n)}</div>`).join('')}${b.stories.map(s=>storyHTML(s,true)).join('')}</div>`:''}
+  </div>`;
+}
+function filteredBriefs(){
+  const q=query.trim().toLowerCase();
+  return D.briefs.map(b=>{
+    let stories=b.stories;
+    if(type==='M.IMP.')stories=stories.filter(s=>s.mimp);
+    else if(type==='Important')stories=stories.filter(s=>s.important&&!s.mimp);
+    else if(type!=='All')stories=b.type===type?stories:[];
+    if(topic!=='All topics')stories=stories.filter(s=>(s.topics||[]).includes(topic));
+    if(q)stories=stories.filter(s=>(s.headline+' '+s.points.join(' ')+' '+s.learn).toLowerCase().includes(q));
+    return {...b,stories};
+  }).filter(b=>b.stories.length);
+}
+function controlsHTML(inSheet){
+  const m=D.manifest,meta=m.meta||{},byType=meta.byType||{};
+  const daily=(byType['Daily Summary']||0)+(byType['daily-summary']||0)+(byType['Daily Incidents Summary']||0)+(byType['daily']||0);
+  const pm=(byType['4 PM Brief']||0)+(byType['Tech Brief']||0)+(byType['tech-brief']||0);
+  const counts={'All':m.briefs,'M.IMP.':(m.mimpKeys||[]).length,'Important':(m.importantKeys||[]).length,'Daily Summary':daily,'4 PM Brief':pm};
+  const tc=m.topicCounts||{};
+  return `<div class="controls" ${inSheet?'':'id="controls"'}>
+  <div class="searchrow"><label class="search"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8b96a3" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input class="q" value="${esc(query)}" placeholder="${inSheet?'Search stories: a company, an attack, a tool…':`Search ${m.stories||''} stories: a company, an attack, a tool…`}"></label>
+  <button class="xbtn" data-expand>${expandAll?'Collapse all':'Expand all'}</button></div>
+  <div class="pills">${TYPES.map(t=>`<button class="pill ${t==='M.IMP.'?'mimp':t==='Important'?'important':''}" data-type="${esc(t)}" aria-pressed="${type===t}">${t==='M.IMP.'||t==='Important'?'★ ':''}${esc(t)}<span class="cnt">${counts[t]??''}</span></button>`).join('')}</div>
+  <div class="pills">${TOPICS.map(t=>`<button class="pill topic" data-topic-pill="${esc(t)}" aria-pressed="${topic===t}">${esc(t)}${t!=='All topics'?`<span class="cnt">${tc[t]||0}</span>`:''}</button>`).join('')}</div>
+  <div class="resultline">${resultLine()}</div></div>`;
+}
+function resultLine(){
+  const filtering=type!=='All'||topic!=='All topics'||query.trim();
+  if(!filtering)return `Last 2 days · ${D.manifest.briefs} briefs in the archive`;
+  const fb=filteredBriefs();const stories=fb.reduce((a,b)=>a+b.stories.length,0);
+  if(type==='M.IMP.')return `Showing ${stories} M.IMP. stories · only the most serious incidents`;
+  if(type==='Important')return `Showing ${stories} Important stories · famous, disruptive incidents`;
+  return `Showing ${fb.length} briefs · ${stories} stories`;
+}
+function briefsView(){
+  const filtering=type!=='All'||topic!=='All topics'||query.trim();
+  let h=controlsHTML(false);
+  if(type==='M.IMP.'||type==='Important'){
+    const fb=filteredBriefs();let idx=0;const cards=[];
+    fb.forEach(b=>b.stories.forEach(s=>{
+      const d=new Date(b.date+'T00:00:00');
+      cards.push(`<div class="impCard" style="animation-delay:${Math.min(idx++*35,350)}ms"><div class="impMain">${storyHTML(s,true)}</div>
+      <div class="impSide"><div class="impDate">${d.getDate()} ${d.toLocaleDateString('en-GB',{month:'short'})}</div><div class="impTime">${esc(b.time)} IST</div>
+      ${(D.manifest.exploreKeys||[]).includes(s.key)?'<span class="impExplore">Explore pick</span>':''}</div></div>`);
+    }));
+    h+=`<h2 class="sec">The Archive</h2><p class="secsub">${type==='M.IMP.'?'Only the most serious incidents: critical infrastructure or CVSS 9+ severity.':'Famous, disruptive incidents only, shown flat because the story matters, not the day.'}</p>`;
+    h+=cards.join('')||emptyHTML();
+    return h;
+  }
+  const latest=D.briefs[0];
+  if(!filtering&&latest){
+    h+=`<h2 class="sec">Latest brief</h2><p class="secsub">${esc(fmtDay(latest.date))} · ${esc(latest.time)} IST · ${latest.stories.length} stories</p>`;
+    h+=briefCard(latest,true,0);
+  }
+  const fb=filtering?filteredBriefs():D.briefs.slice(1);
+  let shown=fb;
+  if(!filtering&&!showAll){
+    const dates=[...new Set(fb.map(b=>b.date))].slice(0,2);
+    shown=fb.filter(b=>dates.includes(b.date));
+  }
+  const days=[...new Set(D.briefs.map(b=>b.date))];
+  h+=`<div class="archHead"><h2 class="sec">The Archive</h2><button class="xbtn" data-daymenu>Jump to a day ▾</button>
+  ${dayMenuOpen?`<div class="dayMenu">${days.map(d=>`<button data-day="${d}"><span>${esc(fmtDate(d))}</span><span class="dc">${D.briefs.filter(b=>b.date===d).length}</span></button>`).join('')}</div>`:''}</div>
+  <p class="secsub">Newest first. Open any brief to read its stories in full.</p>`;
+  if(!shown.length)h+=emptyHTML();
+  let lastDate='';let idx=0;
+  shown.forEach(b=>{
+    if(b.date!==lastDate){lastDate=b.date;const n=shown.filter(x=>x.date===b.date).length;
+      h+=`<div class="datehead" id="day-${b.date}"><h3>${esc(fmtDay(b.date))}</h3><div class="dline"></div><span class="dn">${n} brief${n===1?'':'s'}</span></div>`;}
+    h+=briefCard(b,false,idx++);
+  });
+  if(!filtering&&!showAll&&fb.length>shown.length){
+    h+=`<div class="moreWrap"><button class="moreBtn" data-more>More Briefs<span class="cnt">${fb.length-shown.length} older</span></button></div>`;
+  }
+  return h;
+}
+function emptyHTML(){return `<div class="empty"><b>No stories match</b>Try a different search or filter.</div>`}
+function lessonsView(){
+  const tagCounts={};D.lessons.forEach(l=>(l.tags||[]).forEach(t=>tagCounts[t]=(tagCounts[t]||0)+1));
+  const tags=Object.keys(tagCounts).sort((a,b)=>tagCounts[b]-tagCounts[a]||a.localeCompare(b));
+  const shown=lessonTag==='All lessons'?D.lessons:D.lessons.filter(l=>(l.tags||[]).includes(lessonTag));
+  let h=`<section id="lessonsView"><div class="lessonsHead"><h2 class="sec">Lessons Index</h2></div>
+  <p class="secsub">Your learning cheatsheet: general principles worth keeping, each one a short lesson in pointers. Nothing here is tied to a single story, so every card stays useful. Tap a tag to filter.</p>
+  <div class="pills"><button class="pill topic" data-lesson-tag="All lessons" aria-pressed="${lessonTag==='All lessons'}">All lessons<span class="cnt">${D.lessons.length}</span></button>
+  ${tags.map(t=>`<button class="pill topic" data-lesson-tag="${esc(t)}" aria-pressed="${lessonTag===t}">${esc(t)}<span class="cnt">${tagCounts[t]}</span></button>`).join('')}</div>
+  <div class="resultline">Showing ${shown.length} of ${D.lessons.length} lessons${lessonTag!=='All lessons'?' · tagged '+esc(lessonTag):''}</div>`;
+  if(!shown.length)h+=`<div class="empty"><b>No lessons with that tag</b>Pick another tag above to keep browsing the index.</div>`;
+  h+=shown.map((l,i)=>`<div class="lessonCard" style="animation-delay:${Math.min(i*35,350)}ms"><div class="lessonMain"><article class="story">
+    <h4>${esc(l.title)}</h4><ul>${(l.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+    <div class="tags">${l.kind==='important'?'<span class="tag impTag">★ Important</span>':'<span class="tag pickTag">Cheatsheet pick</span>'}
+    ${(l.tags||[]).map(t=>`<button class="tag" data-lesson-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  </article></div></div>`).join('');
+  return h+'</section>';
+}
+function caseSec(title,items,ordered){
+  if(!items||!items.length)return '';
+  const lis=items.map(x=>`<li>${x}</li>`).join('');
+  return `<div class="caseSec"><h5>${title}</h5>${ordered?`<ol class="caseSteps">${lis}</ol>`:`<ul>${lis}</ul>`}</div>`;
+}
+function learningsView(){
+  const tagCounts={};D.learnings.forEach(c=>{[c.severity,...(c.categories||[])].forEach(t=>tagCounts[t]=(tagCounts[t]||0)+1)});
+  const tags=Object.keys(tagCounts).sort((a,b)=>tagCounts[b]-tagCounts[a]||a.localeCompare(b));
+  const shown=caseTag==='All cases'?D.learnings:D.learnings.filter(c=>c.severity===caseTag||(c.categories||[]).includes(caseTag));
+  let h=`<section id="learningsView"><div class="lessonsHead"><h2 class="sec">Learnings</h2></div>
+  <p class="secsub">Case files of only the most important incidents: critical infrastructure, major supply chains, and high-risk attacks on money, information or lives. Simple English, short bullets, one easy reading link per case. Lessons stay generic; these are named incidents. Tap a tag to filter.</p>
+  <div class="pills"><button class="pill topic" data-case-tag="All cases" aria-pressed="${caseTag==='All cases'}">All cases<span class="cnt">${D.learnings.length}</span></button>
+  ${tags.map(t=>`<button class="pill topic ${t==='M.IMP.'?'mimp':t==='Important'?'important':''}" data-case-tag="${esc(t)}" aria-pressed="${caseTag===t}">${esc(t)}<span class="cnt">${tagCounts[t]}</span></button>`).join('')}</div>
+  <div class="resultline">Showing ${shown.length} of ${D.learnings.length} case files${caseTag!=='All cases'?' · tagged '+esc(caseTag):''}</div>`;
+  if(!shown.length)h+=`<div class="empty"><b>No case files yet</b>Critical incidents will be documented here as they are selected.</div>`;
+  h+=shown.map((c,i)=>{
+    const open=openCases.has(c.key);
+    const facts=c.facts||{};
+    const factItems=[...(facts.confirmed||[]).map(x=>`<b>Confirmed:</b> ${esc(x)}`),...(facts.claimed||[]).map(x=>`<b>Claimed:</b> ${esc(x)}`),...(facts.unknown||[]).map(x=>`<b>Unknown:</b> ${esc(x)}`)];
+    return `<div class="lessonCard caseCard" style="animation-delay:${Math.min(i*35,350)}ms"><div class="lessonMain"><article class="story">
+    <div class="bmeta">${c.severity==='M.IMP.'?'<span class="tag mimpTag">M.IMP.</span>':'<span class="tag impTag">★ Important</span>'}<span class="bdate">${esc(c.date)}</span></div>
+    <h4 class="caseTitle">${esc(c.codename)} — ${esc(c.name)}</h4>
+    <div class="tags caseCats">${(c.categories||[]).map(t=>`<button class="tag" data-case-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <p class="caseImpact"><b>Impact:</b> ${esc(c.impact)}</p>
+    ${caseSec('What happened',(c.steps||[]).map(esc),true)}
+    ${caseSec('Controls failed',(c.controls||[]).map(esc))}
+    ${caseSec('How to detect',(c.detect||[]).map(esc))}
+    ${caseSec('How to prevent',(c.prevent||[]).map(esc))}
+    <div class="learn"><span class="llab">KEY LEARNING</span>${esc(c.learning)}</div>
+    ${c.simple?`<p class="caseRead"><a href="${esc(c.simple.url)}" target="_blank" rel="noopener">Read it simply: ${esc(c.simple.label)} ↗</a></p>`:''}
+    <button class="xbtn caseToggle" data-case="${esc(c.key)}">${open?'Hide extra detail':'Extra detail: root cause, tech, facts, viva'}</button>
+    ${open?`<div class="caseExtra">
+      ${caseSec('Root cause',[esc(c.rootCause)])}
+      ${caseSec('Technology involved',(c.tech||[]).map(([t,e])=>`<b>${esc(t)}</b> — ${esc(e)}`))}
+      ${caseSec('Facts vs assumptions',factItems)}
+      ${caseSec('Viva question',[`<b>Q:</b> ${esc(c.vivaQ)}`,`<b>A:</b> ${esc(c.vivaA)}`])}
+      ${caseSec('Sources',(c.sources||[]).map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`))}
+    </div>`:''}
+    </article></div></div>`;
+  }).join('');
+  return h+'</section>';
+}
+function renderStats(){
+  const m=D.manifest,meta=m.meta||{};
+  $('#stats').innerHTML=[['Briefs filed',m.briefs],['Stories covered',m.stories],['Days of coverage',meta.days],['Lessons indexed',D.lessons.length]]
+    .map(([l,n])=>`<div class="stat"><div class="num">${n??''}</div><div class="lab">${l}</div></div>`).join('');
+  const dc=meta.dayCounts||{};const dates=Object.keys(dc).sort();
+  const level=n=>n===0?'':n<=2?'l1':n<=5?'l2':n<=9?'l3':'l4';
+  $('#coverage').innerHTML=`<div class="covHead"><h3>Coverage</h3><span class="range">${dates.length?fmtDate(dates[0])+' — '+fmtDate(dates[dates.length-1]):''}</span></div>
+  <div class="days">${dates.map(d=>`<div class="day ${level(dc[d])}" title="${d} · ${dc[d]} brief(s)"></div>`).join('')}</div>
+  <p class="note">Each square is one day of coverage. Darker green means more briefs filed that day.</p>`;
+}
+function render(){
+  document.querySelectorAll('.viewBtn').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
+  $('#view').innerHTML=view==='briefs'?briefsView():view==='lessons'?lessonsView():learningsView();
+  bind();renderFab();
+}
+function activeFilterCount(){return (type!=='All'?1:0)+(topic!=='All topics'?1:0)+(query.trim()?1:0)}
+function renderFab(){
+  const root=$('#fabRoot');
+  if(view!=='briefs'||controlsVisible){root.innerHTML=sheetOpen?sheetHTML():'';bindSheet();return}
+  const n=activeFilterCount();
+  root.innerHTML=`<button class="filterFab" id="fab"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Filters${n?`<span class="fabBadge">${n}</span>`:''}</button>`+(sheetOpen?sheetHTML():'');
+  const fab=$('#fab');if(fab)fab.onclick=()=>{sheetOpen=true;renderFab()};
+  bindSheet();
+}
+function sheetHTML(){return `<div class="sheetBackdrop" id="sheetBg"></div><div class="filterSheet"><div class="sheetHead"><span>Search &amp; filters</span><button class="sheetClose" id="sheetClose">✕</button></div>${controlsHTML(true)}</div>`}
+function bindSheet(){
+  const bg=$('#sheetBg'),cl=$('#sheetClose');
+  if(bg)bg.onclick=()=>{sheetOpen=false;renderFab()};
+  if(cl)cl.onclick=()=>{sheetOpen=false;renderFab()};
+  bindControls(document.querySelector('.filterSheet'));
+}
+function bindControls(scope){
+  if(!scope)return;
+  scope.querySelectorAll('.q').forEach(inp=>inp.oninput=e=>{query=e.target.value;const pos=inp.selectionStart;render();const n=document.querySelector(sheetOpen?'.filterSheet .q':'#controls .q');if(n){n.focus();n.setSelectionRange(pos,pos)}});
+  scope.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>{type=b.dataset.type;render()});
+  scope.querySelectorAll('[data-topic-pill]').forEach(b=>b.onclick=()=>{topic=b.dataset.topicPill;render()});
+  scope.querySelectorAll('[data-expand]').forEach(b=>b.onclick=()=>{expandAll=!expandAll;render()});
+}
+function bind(){
+  bindControls($('#view'));
+  document.querySelectorAll('[data-brief]').forEach(b=>b.onclick=()=>{const id=b.dataset.brief;openIds.has(id)?openIds.delete(id):openIds.add(id);render()});
+  document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{topic=b.dataset.topic;view='briefs';render();window.scrollTo({top:0,behavior:'smooth'})});
+  document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{showAll=true;render()});
+  document.querySelectorAll('[data-daymenu]').forEach(b=>b.onclick=e=>{e.stopPropagation();dayMenuOpen=!dayMenuOpen;render()});
+  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{
+    const d=b.dataset.day;dayMenuOpen=false;showAll=true;render();
+    const el=document.getElementById('day-'+d);
+    if(el){el.scrollIntoView({behavior:'smooth'});const h=el.querySelector('h3');h.classList.add('flash');setTimeout(()=>h.classList.remove('flash'),1600)}
+  });
+  document.querySelectorAll('[data-lesson-tag]').forEach(b=>b.onclick=()=>{lessonTag=b.dataset.lessonTag;render()});
+  document.querySelectorAll('[data-case-tag]').forEach(b=>b.onclick=()=>{caseTag=b.dataset.caseTag;render()});
+  document.querySelectorAll('[data-case]').forEach(b=>b.onclick=()=>{const k=b.dataset.case;openCases.has(k)?openCases.delete(k):openCases.add(k);render()});
+  const controls=$('#controls');
+  if(controls&&window.IntersectionObserver){
+    new IntersectionObserver(es=>{controlsVisible=es[0].isIntersecting||window.scrollY<=60;renderFab()}).observe(controls);
+  }
+}
+document.querySelectorAll('.viewBtn').forEach(b=>b.onclick=()=>{view=b.dataset.view;render();window.scrollTo({top:0,behavior:'smooth'})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){sheetOpen=false;dayMenuOpen=false;render()}});
+document.addEventListener('click',e=>{if(dayMenuOpen&&!e.target.closest('.dayMenu')&&!e.target.closest('[data-daymenu]')){dayMenuOpen=false;render()}});
+async function load(){
+  const m=await fetch(DATA+'manifest.json').then(r=>r.json());D.manifest=m;
+  const parts=await Promise.all([...Array(m.chunks)].map((_,i)=>fetch(DATA+'briefs-'+i+'.json').then(r=>r.json())));
+  D.briefs=parts.flat();
+  D.lessons=await fetch(DATA+'lessons.json').then(r=>r.json());
+  D.learnings=await fetch(DATA+'learnings.json').then(r=>r.json());
+  renderStats();render();
+}
+load().catch(()=>{$('#view').innerHTML='<p class="loadNote">Data failed to load.</p>'});
+// Backdrop canvas: exact algorithm from artifact
+(function(){
+  const c=$('#bg'),ctx=c.getContext('2d');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let w=innerWidth,h=innerHeight,particles=[],mx=w/2,my=h*0.32,tx=mx,ty=my,live=false,last=performance.now();
+  function resize(){
+    const dpr=Math.min(1.5,devicePixelRatio||1);w=innerWidth;h=innerHeight;
+    c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count=Math.max(28,Math.min(90,Math.round(w*h/20000)));
+    particles=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,r:0.8+Math.random()*1.3,vx:(Math.random()-0.5)*0.22,vy:(Math.random()-0.5)*0.22,violet:Math.random()<0.28}));
+  }
+  function orb(x,y,r,color){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2)}
+  function draw(t){
+    const dt=Math.max(0.2,Math.min(2.2,(t-last)/16.7));last=t;
+    if(!live){tx=w/2+Math.sin(t/5200)*w*0.28;ty=h*0.38+Math.cos(t/6800)*h*0.22}
+    const ease=Math.min(1,0.065*dt);mx+=(tx-mx)*ease;my+=(ty-my)*ease;
+    ctx.clearRect(0,0,w,h);
+    orb(w*0.12+Math.sin(t/9000)*60,h*0.06+Math.cos(t/11000)*40,540,'rgba(173,92,255,0.06)');
+    orb(w*0.9+Math.cos(t/10000)*70,h*0.94+Math.sin(t/12000)*50,580,'rgba(27,255,122,0.045)');
+    let g=ctx.createRadialGradient(mx,my,0,mx,my,540);
+    g.addColorStop(0,'rgba(77,255,148,0.10)');g.addColorStop(0.35,'rgba(27,255,122,0.05)');g.addColorStop(0.65,'rgba(173,92,255,0.032)');g.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=g;ctx.fillRect(mx-540,my-540,1080,1080);
+    orb(mx,my,170,'rgba(120,255,180,0.055)');
+    for(let gx=0;gx<=w;gx+=48)for(let gy=0;gy<=h;gy+=48){
+      const d=Math.hypot(gx-mx,gy-my),lit=Math.max(0,1-d/230);
+      ctx.beginPath();ctx.arc(gx,gy,1+lit*1.7,0,7);
+      ctx.fillStyle=lit>0.02?`rgba(77,255,148,${0.06+lit*0.55})`:'rgba(188,199,212,0.055)';ctx.fill();
+    }
+    ctx.lineWidth=1;
+    particles.forEach((p,i)=>{
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      if(p.x<-4)p.x=w+4;if(p.x>w+4)p.x=-4;if(p.y<-4)p.y=h+4;if(p.y>h+4)p.y=-4;
+      for(let j=i+1;j<particles.length;j++){const q=particles[j],d=Math.hypot(p.x-q.x,p.y-q.y);
+        if(d<115){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.strokeStyle=`rgba(140,175,195,${(1-d/115)*0.08})`;ctx.stroke()}}
+      const dp=Math.hypot(p.x-mx,p.y-my);
+      if(dp<175){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mx,my);ctx.strokeStyle=`rgba(77,255,148,${(1-dp/175)*0.3})`;ctx.stroke()}
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);
+      ctx.fillStyle=p.violet?'rgba(173,92,255,0.55)':'rgba(77,255,148,0.45)';ctx.fill();
+    });
+    if(!reduced)requestAnimationFrame(draw);
+  }
+  resize();addEventListener('resize',resize);
+  if(reduced){draw(performance.now());return}
+  addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;live=true},{passive:true});
+  addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')live=false});
+  document.addEventListener('pointerleave',()=>live=false);
+  addEventListener('blur',()=>live=false);
+  requestAnimationFrame(draw);
+})();
 </script></body></html>
