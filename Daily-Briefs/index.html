@@ -43,7 +43,7 @@ function render(){
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render()});
 $('#q').oninput=()=>{shown=60;render()};
-fetch('data/manifest.json').then(r=>r.json()).then(m=>Promise.all([...Array(m.chunks)].map((_,i)=>fetch(`data/briefs-${i}.json`).then(r=>r.json())))).then(async parts=>{D.briefs=parts.flat();D.lessons=await fetch('data/lessons.json').then(r=>r.json());D.learnings=await fetch('data/learnings.json').then(r=>r.json());render()}).catch(e=>{$('#list').textContent='Data failed to load.'});
+fetch('https://manthan-darji.github.io/AI-Tech-Cyber-Briefs/data/manifest.json').then(r=>r.json()).then(m=>Promise.all([...Array(m.chunks)].map((_,i)=>fetch(`https://manthan-darji.github.io/AI-Tech-Cyber-Briefs/data/briefs-${i}.json`).then(r=>r.json())))).then(async parts=>{D.briefs=parts.flat();D.lessons=await fetch('https://manthan-darji.github.io/AI-Tech-Cyber-Briefs/data/lessons.json').then(r=>r.json());D.learnings=await fetch('https://manthan-darji.github.io/AI-Tech-Cyber-Briefs/data/learnings.json').then(r=>r.json());render()}).catch(e=>{$('#list').textContent='Data failed to load.'});
 // dark interactive canvas: mouse light + particles
 const c=$('#bg'),x=c.getContext('2d');let W,H,mx=innerWidth/2,my=innerHeight/3,tx=mx,ty=my,pts=[];
 function rs(){W=c.width=innerWidth;H=c.height=innerHeight;pts=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3}))}
