@@ -157,7 +157,7 @@ footer b{color:var(--ink2)}
 @media(max-width:720px){
 .wrap{padding:0 16px 56px}header.top{padding-top:22px}
 .kicker{font-size:11px;letter-spacing:.08em;margin-bottom:12px}
-h1{margin-top:48px;font-size:clamp(31px,8.8vw,38px);line-height:1.08}
+h1{animation:none;margin-top:48px;font-size:clamp(31px,8.8vw,38px);line-height:1.08}
 .lede{font-size:15.5px}.briefsWord{position:static}
 .headSwitch{top:48px;right:0;left:auto;bottom:auto}
 .stats{margin-top:16px}.pill{padding:5px 10px;font-size:12px}
@@ -204,7 +204,7 @@ h1{margin-top:48px;font-size:clamp(31px,8.8vw,38px);line-height:1.08}
 <script>
 const DATA='https://manthan-darji.github.io/AI-Tech-Cyber-Briefs/data/';
 const $=s=>document.querySelector(s);
-let D={briefs:[],lessons:[],learnings:[],manifest:{}},view='briefs',type='All',topic='All',query='',openIds=new Set(),showAll=false,expandAll=false,lessonTag='All lessons',caseTag='All cases',openCases=new Set(),dayMenuOpen=false,sheetOpen=false,controlsVisible=true;
+let D={briefs:[],lessons:[],learnings:[],manifest:{}},view='briefs',type='All',topic='All topics',query='',openIds=new Set(),showAll=false,expandAll=false,lessonTag='All lessons',caseTag='All cases',openCases=new Set(),dayMenuOpen=false,sheetOpen=false,controlsVisible=true;
 const TYPES=['All','M.IMP.','Important','Daily Summary','4 PM Brief'];
 const TOPICS=['All topics','AI Agents','AI Models','Breach & Leak','Zero-day & Patch','Supply Chain','Secrets & Credentials','Cloud & DevOps','Outage','Crypto','Mobile & OS'];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
