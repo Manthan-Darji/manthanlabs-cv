@@ -451,8 +451,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){sheetOpen=false;day
 document.addEventListener('click',e=>{if(dayMenuOpen&&!e.target.closest('.dayMenu')&&!e.target.closest('[data-daymenu]')){dayMenuOpen=false;render()}});
 async function load(){
   const m=await fetch(DATA+'manifest.json').then(r=>r.json());D.manifest=m;
-  const parts=await Promise.all([...Array(m.chunks)].map((_,i)=>fetch(DATA+'briefs-'+i+'.json').then(r=>r.json())));
-  D.briefs=parts.flat();
+  D.briefs=await fetch(DATA+'briefs.json').then(r=>r.json());
   D.lessons=await fetch(DATA+'lessons.json').then(r=>r.json());
   D.learnings=await fetch(DATA+'learnings.json').then(r=>r.json());
   renderStats();render();
